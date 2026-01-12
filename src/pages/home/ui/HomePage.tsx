@@ -88,15 +88,14 @@ export function HomePage() {
     setFavoriteMessage(null);
     setIsGeocoding(true);
     try {
-      const formattedQuery = `${result.displayName.replace(/-/g, " ")}, KR`;
       const data = await queryClient.fetchQuery({
-        queryKey: geocodeQueryKeys.forward({ query: formattedQuery }),
-        queryFn: () => fetchForwardGeocode(formattedQuery),
+        queryKey: geocodeQueryKeys.forward({ query: result.displayName }),
+        queryFn: () => fetchForwardGeocode(result.displayName),
         staleTime: 5 * 60 * 1000,
       });
       const location = data[0];
       if (!location) {
-        setSearchMessage("검색된 장소가 없습니다.");
+        setSearchMessage("해당 장소의 정보가 제공되지 않습니다.");
         return;
       }
       setManualSelection({

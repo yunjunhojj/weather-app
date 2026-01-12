@@ -1,3 +1,5 @@
+import axios from "axios";
+
 import { httpClient } from "@/shared/api/httpClient";
 
 export type CurrentWeatherResponse = {
@@ -27,31 +29,45 @@ export type ForecastResponse = {
 };
 
 export async function fetchCurrentWeather(lat: number, lon: number) {
-  const response = await httpClient.get<CurrentWeatherResponse>(
-    "/data/2.5/weather",
-    {
-      params: {
-        lat,
-        lon,
-        units: "metric",
+  try {
+    const response = await httpClient.get<CurrentWeatherResponse>(
+      "/data/2.5/weather",
+      {
+        params: {
+          lat,
+          lon,
+          units: "metric",
+        },
       },
-    },
-  );
+    );
 
-  return response.data;
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }
 
 export async function fetchHourlyForecast(lat: number, lon: number) {
-  const response = await httpClient.get<ForecastResponse>(
-    "/data/2.5/forecast",
-    {
-      params: {
-        lat,
-        lon,
-        units: "metric",
+  try {
+    const response = await httpClient.get<ForecastResponse>(
+      "/data/2.5/forecast",
+      {
+        params: {
+          lat,
+          lon,
+          units: "metric",
+        },
       },
-    },
-  );
+    );
 
-  return response.data;
+    return response.data;
+  } catch (error) {
+    if (axios.isAxiosError(error) && error.response?.status === 404) {
+      return null;
+    }
+    throw error;
+  }
 }

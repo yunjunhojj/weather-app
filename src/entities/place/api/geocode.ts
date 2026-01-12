@@ -9,17 +9,37 @@ export type GeocodeLocation = {
 };
 
 export async function fetchForwardGeocode(query: string, limit = 5) {
-  const normalizedQuery = query.toLowerCase().includes("kr")
-    ? query
-    : `${query}, KR`;
-  const response = await httpClient.get<GeocodeLocation[]>("/geo/1.0/direct", {
-    params: {
-      q: normalizedQuery,
-      limit,
-    },
-  });
+  const normalized = query.replace(/-/g, " ").trim();
+  const parts = normalized.split(/\s+/).filter(Boolean);
+  const candidates = new Set<string>();
 
-  return response.data;
+  candidates.add(normalized);
+  candidates.add(`${normalized}, KR`);
+  if (parts.length > 1) {
+    candidates.add(`${parts.join(", ")}, KR`);
+    candidates.add(`${[...parts].reverse().join(", ")}, KR`);
+    candidates.add(`${parts[1]}, ${parts[0]}, KR`);
+  }
+  if (parts.length > 2) {
+    candidates.add(`${parts[2]}, ${parts[1]}, ${parts[0]}, KR`);
+  }
+
+  for (const candidate of candidates) {
+    const response = await httpClient.get<GeocodeLocation[]>(
+      "/geo/1.0/direct",
+      {
+        params: {
+          q: candidate,
+          limit,
+        },
+      },
+    );
+    if (response.data.length > 0) {
+      return response.data;
+    }
+  }
+
+  return [];
 }
 
 export async function fetchReverseGeocode(lat: number, lon: number, limit = 1) {

@@ -1,6 +1,6 @@
 import axios from "axios";
 
-import { requireEnv } from "../config/env";
+import { requireEnv } from "@/shared/config/env";
 
 export const httpClient = axios.create({
   baseURL: "https://api.openweathermap.org",

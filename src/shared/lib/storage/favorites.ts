@@ -1,4 +1,4 @@
-import type { FavoritePlace } from '../../../entities/place/model/favorite'
+import type { FavoritePlace } from '@/entities/place/model/favorite'
 
 const STORAGE_KEY = 'weather-app:favorites'
 

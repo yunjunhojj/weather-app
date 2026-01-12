@@ -1,4 +1,4 @@
-import rawDistricts from './korea_districts.json'
+import rawDistricts from '@/entities/place/lib/korea_districts.json'
 
 export type DistrictIndexItem = {
   displayName: string

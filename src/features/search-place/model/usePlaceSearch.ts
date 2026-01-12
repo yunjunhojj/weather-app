@@ -4,8 +4,8 @@ import { useCallback, useMemo, useState } from "react";
 import {
   type DistrictSearchResult,
   searchDistricts,
-} from "../../../entities/place/lib/koreaDistricts";
-import { useDebouncedValue } from "../../../shared/lib/debounce/useDebouncedValue";
+} from "@/entities/place/lib/koreaDistricts";
+import { useDebouncedValue } from "@/shared/lib/debounce/useDebouncedValue";
 
 type UsePlaceSearchOptions = {
   query: string;

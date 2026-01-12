@@ -1,73 +1,43 @@
-# React + TypeScript + Vite
+# Weather App
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+대한민국 주소 검색과 현재 위치 감지를 통해 날씨 정보를 제공하는 React 앱입니다.
 
-Currently, two official plugins are available:
+## 프로젝트 실행 방법
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Babel](https://babeljs.io/) (or [oxc](https://oxc.rs) when used in [rolldown-vite](https://vite.dev/guide/rolldown)) for Fast Refresh
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/) for Fast Refresh
+1. 의존성 설치
+   - `yarn install`
+2. 환경 변수 설정
+   - OpenWeather API 키가 필요합니다.
+   - `.env` 파일에 `VITE_OPENWEATHER_API_KEY`를 설정하세요.
+3. 개발 서버 실행
+   - `yarn dev`
+   - 또는 `npm run dev`
+4. 테스트 실행
+   - `yarn test`
+   - 또는 `npm run test`
 
-## React Compiler
+## 구현한 기능 설명
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- OpenWeather API로 현재 기온, 최저/최고 기온, 시간대별 기온을 조회해 화면에 표시
+- 앱 첫 진입 시 브라우저 위치 권한을 통해 현재 위치를 감지하고 날씨 표시
+- 대한민국 행정구역(시/군/구/동) 단위까지 검색 가능, 검색 결과 리스트 제공
+- 검색 결과가 없거나 날씨 데이터가 없는 경우 안내 메시지 표시
+- 즐겨찾기 최대 6개까지 추가/삭제, 카드 UI로 목록 표시
+- 즐겨찾기 별칭 수정 지원
+- 즐겨찾기 카드 클릭 시 상세 페이지로 이동하여 전체 날씨 정보 표시
 
-## Expanding the ESLint configuration
+## 기술적 의사결정 및 이유
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- `@tanstack/react-query` 사용: 데이터 패칭/캐싱/로딩 상태 관리를 단순화하고, 재시도 및 staleTime 설정으로 네트워크 부하를 줄이기 위해 선택
+- 지역 검색을 로컬 인덱싱으로 처리: 대한민국 행정구역 JSON을 로컬에서 검색해 빠른 자동완성과 네트워크 의존성을 최소화
+- 즐겨찾기 저장소를 `localStorage`로 구성: 별도 백엔드 없이도 사용자가 저장한 장소를 유지하고, `useSyncExternalStore`로 상태 일관성을 유지
+- OpenWeather API의 Geocoding API와 Forecast API 조합: 역지오코딩으로 위치 이름을 얻고, 현재/시간대별 데이터를 분리 호출해 필요한 데이터만 요청
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+## 사용한 기술 스택
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-```
+- React 19, TypeScript, Vite
+- React Router v7
+- TanStack Query v5
+- Tailwind CSS v4
+- Axios
+- Vitest, Testing Library

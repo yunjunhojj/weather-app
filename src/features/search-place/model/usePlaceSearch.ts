@@ -32,7 +32,7 @@ export function usePlaceSearch({
 
   const activeIndex = (() => {
     if (!results.length) return -1;
-    if (selection?.query === debouncedQuery) {
+    if (selection?.query === query) {
       return Math.min(selection.index, results.length - 1);
     }
     return 0;
@@ -44,10 +44,14 @@ export function usePlaceSearch({
         setSelection(null);
         return;
       }
-      const clampedIndex = Math.min(Math.max(index, 0), results.length - 1);
-      setSelection({ query: debouncedQuery, index: clampedIndex });
+      if (index < 0) {
+        setSelection({ query, index: -1 });
+        return;
+      }
+      const clampedIndex = Math.min(index, results.length - 1);
+      setSelection({ query, index: clampedIndex });
     },
-    [debouncedQuery, results.length]
+    [query, results.length]
   );
 
   const selectResult = useCallback(
@@ -82,7 +86,7 @@ export function usePlaceSearch({
           }
           break;
         case "Escape":
-          setSelection(null);
+          setActiveIndex(-1);
           break;
         default:
           break;
@@ -97,6 +101,6 @@ export function usePlaceSearch({
     setActiveIndex,
     handleKeyDown,
     selectResult,
-    isOpen: Boolean(query.trim()) && results.length > 0,
+    isOpen: Boolean(query.trim()) && results.length > 0 && activeIndex >= 0,
   };
 }
